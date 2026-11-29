@@ -21,7 +21,7 @@ export const FAQS: FaqItem[] = [
 	},
 	{
 		question: "How long is a visit, and what do I get?",
-		answer: `Each visit is a ${SLOT_LENGTH_MINUTES}-minute time slot. You'll take home an instant 4×6 print of your photo with Santa.`,
+		answer: `Each visit is a ${SLOT_LENGTH_MINUTES}-minute time slot. You'll take home an instant 4×6 print of your photo with Santa. An 8×10 print and a digital file are also available for an additional cost.`,
 	},
 	{
 		question: "How much does it cost?",
@@ -43,8 +43,8 @@ export const FAQS: FaqItem[] = [
 			"Check in with the Santa photo team when you arrive and we'll fit you in as best we can. Because each slot is short, we can't always hold a time past its start.",
 	},
 	{
-		question: "Can my whole family be in the photo? Do I need more than one time?",
-		answer: `A reserved time is for one visit. If you have a larger group or want to book back-to-back times, email ${CONTACT_EMAIL} and we'll help.`,
+		question: "Can my whole family be in the photo?",
+		answer: "Yes! Reserve a time for your whole party.",
 	},
 	{
 		question: "How do I change or cancel my time?",
