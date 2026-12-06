@@ -429,6 +429,32 @@
 .santa-ticket-divider::before { left: -13px; }
 .santa-ticket-divider::after { right: -13px; }
 
+/* In-page jump link to the walk-in note */
+.santa-jump {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 18px;
+	border-radius: 999px;
+	background: var(--cream);
+	color: var(--red-deep);
+	font-weight: 700;
+	text-decoration: none;
+	box-shadow: 0 3px 0 rgba(15, 90, 70, 0.3);
+}
+.santa-jump:focus-visible {
+	outline: 3px solid var(--red);
+	outline-offset: 2px;
+}
+.santa-anchor {
+	scroll-margin-top: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
+
 /* Selectable option rows (photo order page) */
 .santa-option {
 	display: flex;

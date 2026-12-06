@@ -422,6 +422,10 @@ export default function SantaBooking() {
 						Santa {HOURS_LABEL}
 					</p>
 
+					<a href="#walk-ins" className="santa-jump mt-4">
+						Walk-in? Tap here
+						<span aria-hidden="true"> ↓</span>
+					</a>
 				</div>
 			</section>
 
@@ -481,7 +485,8 @@ export default function SantaBooking() {
 				</section>
 
 				<p
-					className="rounded-2xl border-2 border-dashed px-4 py-3 text-center text-[15px] leading-snug font-medium"
+					id="walk-ins"
+					className="santa-anchor rounded-2xl border-2 border-dashed px-4 py-3 text-center text-[15px] leading-snug font-medium"
 					style={{ borderColor: "var(--cream)", color: "var(--ink-dark)" }}
 				>
 					<strong className="font-bold">Walk-ins are welcome</strong>, but reserved times are
