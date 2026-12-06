@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { isValidSlot } from "@/app/santa/config";
-import { confirmSlot, getSlot, releaseSlot } from "@/app/santa/store";
+import { confirmSlot, getSlot, recordWalkin, releaseSlot } from "@/app/santa/store";
 
 export async function POST(request: NextRequest) {
 	const secret = process.env.SANTA_STRIPE_WEBHOOK_SECRET;
@@ -29,6 +29,24 @@ export async function POST(request: NextRequest) {
 
 	const session = event.data.object as Stripe.Checkout.Session;
 	const { type, slot, name, phone } = session.metadata ?? {};
+
+	// Walk-ins have no slot to hold; record them so staff can check them in.
+	if (type === "santa-walkin") {
+		if (
+			(event.type === "checkout.session.completed" ||
+				event.type === "checkout.session.async_payment_succeeded") &&
+			session.payment_status === "paid"
+		) {
+			await recordWalkin({
+				name: name ?? "",
+				phone: phone ?? "",
+				sessionId: session.id,
+				paidAt: Date.now(),
+			});
+		}
+		return NextResponse.json({ received: true });
+	}
+
 	// This endpoint shares the Stripe account with the shirt shop's checkout.
 	if (type !== "santa" || !isValidSlot(slot)) {
 		return NextResponse.json({ received: true });

@@ -54,3 +54,89 @@ export async function releaseSlot(slot: string) {
 export async function confirmSlot(slot: string, record: SlotRecord) {
 	await db().set(key(slot), { ...record, status: "booked" } satisfies SlotRecord);
 }
+
+/* ---------- Walk-ins and check-in (used by the staff check-in page) ---------- */
+
+// A walk-in pays online without reserving a time. The webhook records them
+// here so staff can see and check them in.
+export type WalkinRecord = {
+	name: string;
+	phone: string;
+	sessionId: string;
+	paidAt: number; // ms since epoch
+};
+
+const WALKIN_INDEX = "santa:walkins";
+const CHECKIN_HASH = "santa:checkedin";
+const walkinKey = (sessionId: string) => `santa:walkin:${sessionId}`;
+
+/** Check-in ids: a slot id ("13:40") or "walkin:<checkout session id>". */
+export const walkinCheckinId = (sessionId: string) => `walkin:${sessionId}`;
+
+export async function recordWalkin(record: WalkinRecord) {
+	await db().set(walkinKey(record.sessionId), record);
+	await db().sadd(WALKIN_INDEX, record.sessionId);
+}
+
+export type RosterEntry = {
+	id: string;
+	kind: "slot" | "walkin";
+	slot?: string;
+	name: string;
+	phone: string;
+	paidAt?: number;
+	checkedInAt: number | null;
+};
+
+/** Everyone who has paid: booked slots (time order) and walk-ins (paid order). */
+export async function roster(): Promise<RosterEntry[]> {
+	const [slotRecords, sessionIds, checkedIn] = await Promise.all([
+		db().mget<(SlotRecord | null)[]>(...SLOT_IDS.map(key)),
+		db().smembers(WALKIN_INDEX),
+		db().hgetall<Record<string, number>>(CHECKIN_HASH),
+	]);
+	const checked = checkedIn ?? {};
+
+	const entries: RosterEntry[] = [];
+	SLOT_IDS.forEach((slot, i) => {
+		const rec = slotRecords[i];
+		// Held slots are people still in Stripe Checkout: not paid yet.
+		if (rec?.status !== "booked") return;
+		entries.push({
+			id: slot,
+			kind: "slot",
+			slot,
+			name: rec.name,
+			phone: rec.phone,
+			checkedInAt: checked[slot] ?? null,
+		});
+	});
+
+	const walkins = sessionIds.length
+		? (await db().mget<(WalkinRecord | null)[]>(...sessionIds.map(walkinKey))).filter(
+				(w): w is WalkinRecord => !!w,
+			)
+		: [];
+	walkins
+		.sort((a, b) => a.paidAt - b.paidAt)
+		.forEach((w) => {
+			const id = walkinCheckinId(w.sessionId);
+			entries.push({
+				id,
+				kind: "walkin",
+				name: w.name,
+				phone: w.phone,
+				paidAt: w.paidAt,
+				checkedInAt: checked[id] ?? null,
+			});
+		});
+	return entries;
+}
+
+export async function setCheckedIn(id: string, checkedIn: boolean) {
+	if (checkedIn) {
+		await db().hset(CHECKIN_HASH, { [id]: Date.now() });
+	} else {
+		await db().hdel(CHECKIN_HASH, id);
+	}
+}

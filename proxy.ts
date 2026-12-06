@@ -26,6 +26,11 @@ export function proxy(request: NextRequest) {
     return NextResponse.rewrite(new URL("/santa/photos", request.url));
   }
 
+  // Staff check-in: santa.sweetdaygoods.com/checkin?key=...
+  if (subdomain === "santa" && request.nextUrl.pathname === "/checkin") {
+    return NextResponse.rewrite(new URL(`/santa/checkin${request.nextUrl.search}`, request.url));
+  }
+
   const page = SUBDOMAIN_PAGES[subdomain];
   if (page && request.nextUrl.pathname === "/") {
     return NextResponse.rewrite(new URL(page, request.url));
@@ -38,5 +43,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/favicon.ico", "/photos"],
+  matcher: ["/", "/favicon.ico", "/photos", "/checkin"],
 };
