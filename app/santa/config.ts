@@ -57,6 +57,48 @@ export function formatBlock(block: { start: string; end: string }) {
 		: `${start}–${end}`;
 }
 
+/* ---------- Photo orders (digital file / 8x10) after the visit ---------- */
+
+export type PhotoProduct = "digital" | "print" | "both";
+export type PhotoDelivery = "pickup" | "mail";
+
+export const PHOTO_PRODUCTS: Record<
+	PhotoProduct,
+	{ label: string; description: string; cents: number; includesPrint: boolean }
+> = {
+	digital: {
+		label: "High-res digital file",
+		description: "Emailed to you",
+		cents: 1500,
+		includesPrint: false,
+	},
+	print: {
+		label: "8×10 print",
+		description: "Pick up at St. Columba or mail it",
+		cents: 1500,
+		includesPrint: true,
+	},
+	both: {
+		label: "Digital + 8×10 print",
+		description: "Best value",
+		cents: 2500,
+		includesPrint: true,
+	},
+};
+export const PHOTO_PRODUCT_IDS = Object.keys(PHOTO_PRODUCTS) as PhotoProduct[];
+export const MAIL_SHIPPING_CENTS = 300;
+export const WALKIN_VISIT = "walk-in";
+
+export function isPhotoProduct(value: unknown): value is PhotoProduct {
+	return typeof value === "string" && value in PHOTO_PRODUCTS;
+}
+export function isValidVisit(value: unknown): value is string {
+	return value === WALKIN_VISIT || isValidSlot(value);
+}
+export function formatMoney(cents: number): string {
+	return `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`;
+}
+
 /** "$25" for whole dollars, "$25.50" otherwise. */
 export const PRICE_LABEL = `$${(PRICE_CENTS / 100).toFixed(PRICE_CENTS % 100 === 0 ? 0 : 2)}`;
 

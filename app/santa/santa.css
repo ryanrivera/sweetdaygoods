@@ -429,6 +429,51 @@
 .santa-ticket-divider::before { left: -13px; }
 .santa-ticket-divider::after { right: -13px; }
 
+/* Selectable option rows (photo order page) */
+.santa-option {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 64px;
+	padding: 10px 14px;
+	border-radius: 14px;
+	border: 2px solid var(--line);
+	background: #fff;
+	cursor: pointer;
+}
+.santa-option[data-checked="true"] {
+	border-color: var(--red);
+	box-shadow: 0 0 0 2px var(--red);
+}
+.santa-option:has(input:focus-visible) {
+	outline: 3px solid var(--red);
+	outline-offset: 2px;
+}
+.santa-option input {
+	flex: none;
+	width: 22px;
+	height: 22px;
+	accent-color: var(--red);
+}
+.santa-option > span:nth-of-type(1) {
+	flex: 1;
+}
+.santa-option-title {
+	display: block;
+	font-weight: 700;
+	color: var(--ink-dark);
+}
+.santa-option-sub {
+	display: block;
+	font-size: 13px;
+	color: var(--ink-soft);
+}
+.santa-option-price {
+	font-weight: 700;
+	color: var(--red);
+	white-space: nowrap;
+}
+
 /* Collapsible FAQ / Terms (native <details>) */
 .santa-collapse > summary,
 .santa-faq > summary {

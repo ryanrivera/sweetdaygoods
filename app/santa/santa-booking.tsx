@@ -155,6 +155,11 @@ export default function SantaBooking() {
 	const [error, setError] = useState<string | null>(null);
 	const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
 	const [returning, setReturning] = useState(false);
+	const [walkinSubmitting, setWalkinSubmitting] = useState(false);
+	// Returning from Stripe after a walk-in payment (?walkin=paid)
+	const [walkinPaid] = useState(
+		() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("walkin") === "paid",
+	);
 
 	const loadSlots = useCallback(async () => {
 		try {
@@ -227,6 +232,66 @@ export default function SantaBooking() {
 		} catch {
 			setError("Something went wrong. Please try again.");
 			setSubmitting(false);
+		}
+	}
+
+	if (walkinPaid && !confirmation && !returning) {
+		return (
+			<div className="santa-page">
+				<TwinklingDots />
+				<section className="relative px-6 pt-12 pb-40">
+					<TopDecor />
+					<div className="santa-pop relative z-[1] mx-auto max-w-[420px]">
+						<Ribbon tilt={-2}>
+							<h1 className="santa-title text-[34px]">YOU&apos;RE ALL SET!</h1>
+						</Ribbon>
+						<p className="mt-9 text-center text-[19px] leading-snug font-semibold" style={{ color: "var(--ink-dark)" }}>
+							Your walk-in visit is paid. Come see Santa at the {EVENT_LABEL} on {EVENT_DATE_LABEL}.
+						</p>
+						<p className="mt-4 text-center text-[16px] leading-snug font-medium" style={{ color: "var(--ink-dark)" }}>
+							Reserved times are served first, so we&apos;ll fit you in as soon as we can.
+							<br />
+							<a className="font-semibold underline" href={MAP_URL} target="_blank" rel="noopener noreferrer">
+								{EVENT_ADDRESS}
+							</a>
+						</p>
+						<p className="mt-6 text-center text-sm font-medium" style={{ color: "var(--ink-dark)" }}>
+							Tip: take a screenshot of this page to show our team. Questions? Email{" "}
+							<a className="underline" href={`mailto:${CONTACT_EMAIL}`}>
+								{CONTACT_EMAIL}
+							</a>
+							.
+						</p>
+					</div>
+				</section>
+				<Snowfall />
+				<div className="santa-frame" aria-hidden="true" />
+			</div>
+		);
+	}
+
+	// Pay for a walk-in visit: same details, but no time is reserved.
+	async function handleWalkin() {
+		const form = document.getElementById("santa-form") as HTMLFormElement | null;
+		if (form && !form.reportValidity()) return;
+		setWalkinSubmitting(true);
+		setError(null);
+		try {
+			const res = await fetch("/api/santa/walkin/checkout", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ firstName, lastName, phone }),
+			});
+			const data = await res.json();
+			if (!res.ok || !data.url) {
+				setError(data.error ?? "Something went wrong. Please try again.");
+				setWalkinSubmitting(false);
+				return;
+			}
+			window.location.href = data.url;
+		} catch {
+			setError("Something went wrong. Please try again.");
+			setWalkinSubmitting(false);
 		}
 	}
 
@@ -485,6 +550,21 @@ export default function SantaBooking() {
 			</form>
 
 			<div className="relative mx-auto mt-6 max-w-[460px] space-y-4 px-5">
+				<section className="santa-card p-5 text-center">
+					<h2 className="text-[20px] font-bold">Walking up instead?</h2>
+					<p className="mt-1 text-[15px] leading-snug font-medium" style={{ color: "var(--ink-soft)" }}>
+						Fill in your details above, then pay {PRICE_LABEL} as a walk-in. No time is reserved, and
+						reserved times are served first.
+					</p>
+					<button
+						type="button"
+						onClick={handleWalkin}
+						disabled={walkinSubmitting}
+						className="santa-cta mt-4"
+					>
+						{walkinSubmitting ? "Starting checkout…" : `Pay ${PRICE_LABEL} as a walk-in`}
+					</button>
+				</section>
 				<details className="santa-collapse santa-card">
 					<summary>FAQs</summary>
 					<div className="santa-collapse-body">
